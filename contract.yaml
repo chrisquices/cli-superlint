@@ -1,0 +1,79 @@
+metadata:
+  id: urn:cli-superlint:contract
+  title: Superlint
+  description: Check the workspace root, one registered project or one skill and apply available fixes.
+  long-description: |-
+    Superlint accepts the workspace root or a single folder directly under workspace/projects or workspace/skills. Root checks cover workspace structure, documentation, manifests and workflows without running project or skill checks. Rebuild after adding or renaming targets. Supported project prefixes are app-, cli-, lib- and site-.
+
+    Project checks run first, followed by project type and then target-specific checks. Each group sees the previous group's fixes. Skill checks run only on the selected skill. Only run on trusted targets. Checks may execute project binaries and boot Laravel.
+
+    Redirect output for JSON. Exit codes are 0 for success, 1 for violations or incomplete checks, 2 for unsupported targets or arguments and 3 for unreadable paths.
+  is-public-repo: true
+  tech-stack:
+    - label: C++
+      image: https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white
+    - label: macOS
+      image: https://img.shields.io/badge/macOS-111111?style=for-the-badge&logo=apple&logoColor=white
+  screenshots-and-previews: []
+  requirements:
+    run:
+      - Apple silicon Mac.
+    build:
+      - Apple silicon, macOS 26 or later, Xcode Command Line Tools and Python 3.9+ with pip.
+      - Internet access to download pinned build dependencies.
+  how-to-install: |-
+    Build Superlint in `workspace/projects/cli-superlint`. The build registers the folders directly inside `workspace/projects` and `workspace/skills`. Both directories must exist, even if `skills` is empty.
+
+    ```bash
+    mkdir -p workspace/projects workspace/skills
+    git clone https://github.com/chrisquices/cli-superlint.git workspace/projects/cli-superlint
+    cd workspace/projects/cli-superlint
+    ./build.sh
+    ```
+
+    You can copy `dist/superlint` to a directory on your PATH. Rebuild after adding or renaming a project or skill.
+
+commands:
+  build:
+    description: Build Superlint from the project folder.
+    command: ./build.sh
+
+  run:
+    description: Run Superlint.
+    command: ./dist/superlint
+
+  help:
+    description: Show available options.
+    command: ./dist/superlint --help
+
+  describe:
+    description: Export the machine-readable contract.
+    command: ./dist/superlint --describe
+
+  mcp:
+    description: |-
+      Start the `superlint` MCP tool over stdio.
+
+      Pass one supported folder as `path`. Superlint applies available fixes and returns its report, including any remaining violations. Run it only on trusted projects.
+
+      Each request fits on one line of up to 64 KiB. Each instance handles one call at a time and returns `busy` for overlapping calls. Cancel a running call through your MCP client.
+    command: ./dist/superlint --mcp
+
+examples:
+  - title: Check the workspace root from the Superlint project folder
+    command: run
+    arguments:
+      path: ../..
+  - title: Check a CLI project
+    command: run
+    arguments:
+      path: /path/to/workspace/projects/cli-sneakpeek
+  - title: Check a library
+    command: run
+    arguments:
+      path: /path/to/workspace/projects/lib-strata
+
+options:
+  - name: path
+    description: Path to the workspace root, one registered project or one skill.
+    type: directory-path
